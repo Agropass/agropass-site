@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroPass – Passaporte digital de máquinas agrícolas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--verde:#1f6b3a;--verde2:#2e8b4f;--claro:#eef5ea;--terra:#8a5a2b;--texto:#1d2a20;--cinza:#6b776e;--borda:#d5ded3;--bg:#f7f9f5;--ouro:#c9962b;--prata:#8b96a0;--bronze:#a8683a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--texto);line-height:1.5}
+header{background:var(--verde);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:.3px}
+.logo span{color:#bfe3a8}
+nav{display:flex;gap:8px}
+nav button{background:transparent;border:1.5px solid #ffffff88;color:#fff;padding:8px 14px;border-radius:999px;font-size:.95rem;cursor:pointer}
+nav button.on{background:#fff;color:var(--verde);font-weight:700}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.hero{background:var(--claro);border:1px solid var(--borda);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+.hero h1{margin:0 0 6px;font-size:1.4rem}
+.hero p{margin:0;color:var(--cinza)}
+.card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:.85rem;color:var(--cinza);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid var(--borda);border-radius:9px;font-size:1rem;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde2);border-color:var(--verde2)}
+button.btn{background:var(--verde);color:#fff;border:0;padding:11px 18px;border-radius:9px;font-size:1rem;cursor:pointer;font-weight:600}
+button.btn:hover{background:var(--verde2)}
+button.sec{background:#fff;color:var(--verde);border:1.5px solid var(--verde)}
+button.mini{background:none;border:0;color:#b3382c;cursor:pointer;font-size:.85rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.maq{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--borda);border-radius:10px;margin-bottom:8px;cursor:pointer;background:#fff}
+.maq:hover{border-color:var(--verde2);background:var(--claro)}
+.maq b{display:block}
+.maq small{color:var(--cinza)}
+.selo{display:inline-block;padding:4px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:.85rem}
+.selo.Ouro{background:var(--ouro)}.selo.Prata{background:var(--prata)}.selo.Bronze{background:var(--bronze)}.selo.Sem{background:#aab3ac}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--borda)}
+.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.bar{height:12px;background:#e3eadf;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar div{height:100%;background:var(--verde2)}
+.hist{border-left:3px solid var(--verde2);padding:4px 0 4px 12px;margin:0 0 12px}
+.hist small{color:var(--cinza)}
+.preco{font-size:1.6rem;font-weight:800;color:var(--terra)}
+.aviso{font-size:.82rem;color:var(--cinza)}
+.vazio{color:var(--cinza);text-align:center;padding:14px}
+.hide{display:none}
+#qr svg{max-width:180px;height:auto}
+footer{text-align:center;color:var(--cinza);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Agro<span>Pass</span></div>
+  <nav>
+    <button id="navA" class="on" onclick="aba('agricultor')">Sou agricultor</button>
+    <button id="navC" onclick="aba('comprador')">Sou comprador</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ AGRICULTOR ============ -->
+<section id="agricultor">
+  <div class="hero">
+    <h1>Passaporte digital da sua máquina</h1>
+    <p>Registre revisões e trocas de peças, faça a checagem do trator e ganhe um selo de qualidade que valoriza a máquina na hora da venda.</p>
+  </div>
+
+  <div id="lista">
+    <div class="card">
+      <h2>Minhas máquinas</h2>
+      <div id="maquinas"></div>
+      <button class="btn" onclick="mostrarForm()">+ Cadastrar máquina</button>
+    </div>
+  </div>
+
+  <div id="formMaq" class="card hide">
+    <h2>Nova máquina</h2>
+    <form onsubmit="salvarMaquina(event)">
+      <div class="grid">
+        <div><label>Tipo</label>
+          <select id="tipo"><option>Trator</option><option>Pulverizador</option><option>Colheitadeira</option></select></div>
+        <div><label>Marca</label><input id="marca" required placeholder="Ex.: John Deere"></div>
+        <div><label>Modelo</label><input id="modelo" required placeholder="Ex.: 6110J"></div>
+        <div><label>Ano (2020 em diante)</label><input id="ano" type="number" min="2020" max="2030" required></div>
+        <div><label>Nº de série / chassi</label><input id="serie" required></div>
+        <div><label>Horas de uso</label><input id="horas" type="number" min="0" required></div>
+        <div><label>Preço aproximado (R$)</label><input id="preco" type="number" min="0" placeholder="Opcional"></div>
+      </div>
+      <p class="aviso">O preço é apenas uma referência para o comprador. Não é preço fixo e pode ser negociado.</p>
+      <div class="row"><button class="btn" type="submit">Salvar</button>
+      <button class="btn sec" type="button" onclick="voltar()">Cancelar</button></div>
+    </form>
+  </div>
+
+  <div id="detalhe" class="hide"></div>
+</section>
+
+<!-- ============ COMPRADOR ============ -->
+<section id="comprador" class="hide">
+  <div class="hero">
+    <h1>Verifique a máquina antes de comprar</h1>
+    <p>Digite o código do passaporte (ou leia o QR Code da máquina) para ver o histórico de manutenção e o selo de qualidade.</p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <input id="codigo" placeholder="Código, ex.: AP-7K3M9Q" style="flex:1;min-width:200px">
+      <button class="btn" onclick="buscar()">Verificar</button>
+    </div>
+  </div>
+  <div id="resultado"></div>
+</section>
+</main>
+
+<footer>AgroPass · Passaporte digital para máquinas agrícolas</footer>
+
+<script>
+var CHECK=[
+ "Óleo do motor e filtros em dia",
+ "Sistema hidráulico sem vazamentos",
+ "Pneus ou esteiras em bom estado",
+ "Freios funcionando bem",
+ "Embreagem e transmissão sem ruídos ou folgas",
+ "Tomada de potência (TDP) funcionando",
+ "Sistema elétrico, bateria e luzes",
+ "Direção sem folga",
+ "Arrefecimento (radiador, mangueiras)",
+ "Estrutura sem trincas ou soldas suspeitas",
+ "Proteções de segurança (cabine, cinto, proteções da TDP)"
+];
+var KEY="agropass_v1", atual=null;
+function ler(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function gravar(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){alert("Não foi possível salvar neste navegador.")}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function brl(n){return Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0})}
+function dt(s){var p=String(s).split("-");return p.length==3?p[2]+"/"+p[1]+"/"+p[0]:s}
+function $(i){return document.getElementById(i)}
+
+function aba(a){
+  $("agricultor").classList.toggle("hide",a!="agricultor");
+  $("comprador").classList.toggle("hide",a!="comprador");
+  $("navA").classList.toggle("on",a=="agricultor");
+  $("navC").classList.toggle("on",a=="comprador");
+}
+function pct(m){var c=m.check||{},n=0;CHECK.forEach(function(_,i){if(c[i])n++});return Math.round(n*100/CHECK.length)}
+function selo(m){
+  var p=pct(m),r=(m.registros||[]).length;
+  if(p==100&&r>=3)return "Ouro";
+  if(p>=80&&r>=2)return "Prata";
+  if(p>=60&&r>=1)return "Bronze";
+  return "Sem";
+}
+function seloHtml(m){var s=selo(m);return '<span class="selo '+s+'">'+(s=="Sem"?"Sem selo ainda":"Selo "+s)+'</span>'}
+
+function listar(){
+  var d=ler(),ids=Object.keys(d),h="";
+  if(!ids.length)h='<div class="vazio">Nenhuma máquina cadastrada ainda.</div>';
+  ids.forEach(function(id){var m=d[id];
+    h+='<div class="maq" onclick="abrir(\''+esc(id)+'\')"><div><b>'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</b><small>'+esc(m.ano)+' · código '+esc(id)+'</small></div>'+seloHtml(m)+'</div>';
+  });
+  $("maquinas").innerHTML=h;
+}
+function mostrarForm(){$("lista").classList.add("hide");$("formMaq").classList.remove("hide")}
+function voltar(){$("formMaq").classList.add("hide");$("detalhe").classList.add("hide");$("lista").classList.remove("hide");listar()}
+function salvarMaquina(e){
+  e.preventDefault();
+  var d=ler(),id="AP-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  d[id]={tipo:$("tipo").value,marca:$("marca").value.trim(),modelo:$("modelo").value.trim(),ano:$("ano").value,serie:$("serie").value.trim(),horas:$("horas").value,preco:$("preco").value,check:{},registros:[]};
+  gravar(d);e.target.reset();$("formMaq").classList.add("hide");abrir(id);
+}
+function abrir(id){
+  atual=id;var m=ler()[id];if(!m)return;
+  $("lista").classList.add("hide");$("formMaq").classList.add("hide");$("detalhe").classList.remove("hide");
+  var p=pct(m),h='';
+  h+='<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</h2><small class="aviso">'+esc(m.ano)+' · série '+esc(m.serie)+' · '+esc(m.horas)+' h · código <b>'+esc(id)+'</b></small></div>'+seloHtml(m)+'</div>';
+  if(m.preco)h+='<p style="margin:12px 0 0"><span class="preco">≈ '+brl(m.preco)+'</span><br><span class="aviso">Preço aproximado, não é preço fixo.</span></p>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn sec" onclick="voltar()">← Voltar</button><button class="btn sec" onclick="qr()">Gerar QR Code</button><button class="mini" onclick="excluir()">Excluir máquina</button></div><div id="qr" style="margin-top:12px"></div></div>';
+
+  h+='<div class="card"><h2>Checagem da máquina</h2><div class="bar"><div style="width:'+p+'%"></div></div><small class="aviso">'+p+'% dos itens conferidos</small>';
+  CHECK.forEach(function(t,i){h+='<label class="check" style="font-size:1rem;color:inherit;margin:0"><input type="checkbox" '+((m.check||{})[i]?'checked':'')+' onchange="marcar('+i+',this.checked)"><span>'+esc(t)+'</span></label>'});
+  h+='</div>';
+
+  h+='<div class="card"><h2>Histórico de manutenção</h2>';
+  var r=(m.registros||[]).slice().sort(function(a,b){return a.data<b.data?1:-1});
+  if(!r.length)h+='<div class="vazio">Nenhum registro ainda.</div>';
+  r.forEach(function(x){h+='<div class="hist"><b>'+esc(x.tipo)+'</b> <small>· '+dt(x.data)+(x.horas?' · '+esc(x.horas)+' h':'')+'</small><br>'+esc(x.desc)+'</div>'});
+  h+='<hr style="border:0;border-top:1px solid var(--borda);margin:14px 0"><h2>Novo registro</h2><form onsubmit="addReg(event)"><div class="grid">'+
+   '<div><label>Data</label><input id="rdata" type="date" required></div>'+
+   '<div><label>Tipo</label><select id="rtipo"><option>Revisão</option><option>Troca de peça</option><option>Troca de óleo/filtros</option><option>Reparo</option><option>Outro</option></select></div>'+
+   '<div><label>Horas na máquina</label><input id="rhoras" type="number" min="0"></div></div>'+
+   '<div style="margin-top:12px"><label>Descrição (ex.: peça trocada, oficina, nota fiscal nº)</label><textarea id="rdesc" rows="2" required></textarea></div>'+
+   '<div style="margin-top:12px"><button class="btn" type="submit">Adicionar ao histórico</button></div></form></div>';
+  $("detalhe").innerHTML=h;window.scrollTo(0,0);
+}
+function marcar(i,v){var d=ler();d[atual].check=d[atual].check||{};d[atual].check[i]=v;gravar(d);var y=window.scrollY;abrir(atual);window.scrollTo(0,y)}
+function addReg(e){
+  e.preventDefault();var d=ler();
+  d[atual].registros.push({data:$("rdata").value,tipo:$("rtipo").value,horas:$("rhoras").value,desc:$("rdesc").value.trim()});
+  gravar(d);abrir(atual);
+}
+function excluir(){if(confirm("Excluir esta máquina e todo o histórico?")){var d=ler();delete d[atual];gravar(d);voltar()}}
+function linkMaq(id){return location.origin+location.pathname+"?m="+encodeURIComponent(id)}
+function qr(){
+  var el=$("qr");
+  if(typeof qrcode==="undefined"){el.innerHTML='<span class="aviso">Não foi possível carregar o gerador de QR Code. Verifique a internet.</span>';return}
+  var q=qrcode(0,"M");q.addData(linkMaq(atual));q.make();
+  el.innerHTML=q.createSvgTag(5,2)+'<p class="aviso">Aponte a câmera do celular para abrir o passaporte desta máquina.<br>Link: '+esc(linkMaq(atual))+'</p>';
+}
+
+function buscar(){
+  var id=$("codigo").value.trim().toUpperCase(),m=ler()[id],h="";
+  if(!id){return}
+  if(!m){$("resultado").innerHTML='<div class="card vazio">Código não encontrado.</div>';return}
+  h+='<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</h2><small class="aviso">'+esc(m.ano)+' · série '+esc(m.serie)+' · '+esc(m.horas)+' h</small></div>'+seloHtml(m)+'</div>';
+  if(m.preco)h+='<p style="margin:12px 0 0"><span class="preco">≈ '+brl(m.preco)+'</span><br><span class="aviso">Preço aproximado, não é preço fixo.</span></p>';
+  h+='<p class="aviso">Checagem do dono: '+pct(m)+'% dos itens conferidos · '+(m.registros||[]).length+' registro(s) de manutenção.</p></div>';
+  h+='<div class="card"><h2>Histórico de manutenção</h2>';
+  var r=(m.registros||[]).slice().sort(function(a,b){return a.data<b.data?1:-1});
+  if(!r.length)h+='<div class="vazio">Sem registros.</div>';
+  r.forEach(function(x){h+='<div class="hist"><b>'+esc(x.tipo)+'</b> <small>· '+dt(x.data)+(x.horas?' · '+esc(x.horas)+' h':'')+'</small><br>'+esc(x.desc)+'</div>'});
+  h+='</div><div class="card"><h2>Itens da checagem</h2>';
+  CHECK.forEach(function(t,i){h+='<div>'+((m.check||{})[i]?'✅':'⬜')+' '+esc(t)+'</div>'});
+  h+='</div>';
+  $("resultado").innerHTML=h;
+}
+$("codigo").addEventListener("keydown",function(e){if(e.key==="Enter")buscar()});
+
+listar();
+var q=new URLSearchParams(location.search).get("m");
+if(q){aba("comprador");$("codigo").value=q;buscar()}
+</script>
+</body>
+</html>
