@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroPass – Passaporte digital de máquinas agrícolas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--verde:#1f6b3a;--verde2:#2e8b4f;--claro:#eef5ea;--terra:#8a5a2b;--texto:#1d2a20;--cinza:#6b776e;--borda:#d5ded3;--bg:#f7f9f5;--ouro:#c9962b;--prata:#8b96a0;--bronze:#a8683a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--texto);line-height:1.5}
+header{background:var(--verde);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:.3px}
+.logo span{color:#bfe3a8}
+.user{display:flex;gap:10px;align-items:center;font-size:.95rem}
+.user button{background:transparent;border:1.5px solid #ffffff88;color:#fff;padding:6px 14px;border-radius:999px;font-size:.9rem;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.hero{background:var(--claro);border:1px solid var(--borda);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+.hero h1{margin:0 0 6px;font-size:1.4rem}
+.hero p{margin:0;color:var(--cinza)}
+.card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:.85rem;color:var(--cinza);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid var(--borda);border-radius:9px;font-size:1rem;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde2);border-color:var(--verde2)}
+button.btn{background:var(--verde);color:#fff;border:0;padding:11px 18px;border-radius:9px;font-size:1rem;cursor:pointer;font-weight:600}
+button.btn:hover{background:var(--verde2)}
+button.btn:disabled{opacity:.6;cursor:wait}
+button.sec{background:#fff;color:var(--verde);border:1.5px solid var(--verde)}
+button.mini{background:none;border:0;color:#b3382c;cursor:pointer;font-size:.85rem}
+button.link{background:none;border:0;color:var(--verde);cursor:pointer;font-size:.9rem;text-decoration:underline;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.maq{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--borda);border-radius:10px;margin-bottom:8px;cursor:pointer;background:#fff}
+.maq:hover{border-color:var(--verde2);background:var(--claro)}
+.maq b{display:block}
+.maq small{color:var(--cinza)}
+.selo{display:inline-block;padding:4px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:.85rem}
+.selo.Ouro{background:var(--ouro)}.selo.Prata{background:var(--prata)}.selo.Bronze{background:var(--bronze)}.selo.Sem{background:#aab3ac}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--borda)}
+.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.bar{height:12px;background:#e3eadf;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar div{height:100%;background:var(--verde2)}
+.hist{border-left:3px solid var(--verde2);padding:4px 0 4px 12px;margin:0 0 12px}
+.hist small{color:var(--cinza)}
+.preco{font-size:1.6rem;font-weight:800;color:var(--terra)}
+.aviso{font-size:.82rem;color:var(--cinza)}
+.vazio{color:var(--cinza);text-align:center;padding:14px}
+.hide{display:none!important}
+#qr svg{max-width:180px;height:auto}
+.auth{max-width:420px;margin:10px auto}
+.tabs{display:flex;border-bottom:2px solid var(--borda);margin-bottom:16px}
+.tabs button{flex:1;background:none;border:0;padding:10px;font-size:1rem;cursor:pointer;color:var(--cinza);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--verde);font-weight:700;border-bottom-color:var(--verde)}
+.campo{margin-bottom:12px}
+.escolha{display:flex;gap:10px}
+.escolha label{flex:1;border:1.5px solid var(--borda);border-radius:10px;padding:12px;text-align:center;cursor:pointer;color:var(--texto);font-size:1rem;margin:0}
+.escolha input{display:none}
+.escolha input:checked+span{color:var(--verde);font-weight:700}
+.escolha label:has(input:checked){border-color:var(--verde);background:var(--claro)}
+.msg{padding:10px 12px;border-radius:9px;margin-bottom:12px;font-size:.92rem}
+.msg.erro{background:#fbe9e7;color:#9b2c1f}
+.msg.ok{background:var(--claro);color:var(--verde)}
+footer{text-align:center;color:var(--cinza);font-size:.8rem;padding:20px}
+.fotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fotos img,.slot img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--borda);display:block}
+.slot img{width:100%;height:150px}
+.doc{display:inline-block;padding:8px 10px;border:1px solid var(--borda);border-radius:8px;font-size:.85rem;color:var(--verde);text-decoration:none}
+.semfoto{height:150px;border:1.5px dashed var(--borda);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--cinza);font-size:.9rem}
+label.arq{display:inline-block;padding:8px 14px;border-radius:9px;border:1.5px solid var(--verde);color:var(--verde);font-weight:600;cursor:pointer;font-size:.9rem;margin:8px 0 0;background:#fff}
+label.arq input{display:none}
+.tag{display:inline-block;background:#e6f0fb;color:#1f4e7a;border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:600;margin-top:4px}
+.hist.of{border-left-color:#2f6fae}
+.tag.dono{background:#eef0ee;color:#56605a}
+.alerta{background:#fff7e6;border:1px solid #f0d9a8;color:#6b4a10;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:16px}
+details.explica{margin-top:10px;font-size:.88rem;color:var(--cinza)}
+details.explica summary{cursor:pointer;color:var(--verde);font-weight:600}
+details.explica ul{margin:6px 0 0;padding-left:18px}
+.confirma{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;color:var(--texto);margin-top:8px}
+.confirma input{width:18px;height:18px;flex:none;margin-top:2px}
+.ok{color:var(--verde);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Agro<span>Pass</span></div>
+  <div id="userBox" class="user hide"><span id="userNome"></span><button onclick="sair()">Sair</button></div>
+</header>
+
+<main>
+<div id="carregando" class="vazio">Carregando…</div>
+
+<!-- ============ ENTRAR / CADASTRO ============ -->
+<section id="auth" class="hide">
+  <div class="hero">
+    <h1>Bem-vindo ao AgroPass</h1>
+    <p>O passaporte digital da máquina agrícola. Entre ou crie sua conta grátis.</p>
+  </div>
+  <div class="card auth">
+    <div class="tabs">
+      <button id="tEntrar" class="on" onclick="telaAuth('entrar')">Entrar</button>
+      <button id="tCadastro" onclick="telaAuth('cadastro')">Criar conta</button>
+    </div>
+    <div id="authMsg"></div>
+
+    <form id="fEntrar" onsubmit="entrar(event)">
+      <div class="campo"><label>E-mail</label><input id="eEmail" type="email" required autocomplete="email"></div>
+      <div class="campo"><label>Senha</label><input id="eSenha" type="password" required autocomplete="current-password"></div>
+      <button class="btn" style="width:100%" type="submit">Entrar</button>
+      <p style="text-align:center;margin:12px 0 0"><button type="button" class="link" onclick="telaAuth('esqueci')">Esqueci minha senha</button></p>
+    </form>
+
+    <form id="fCadastro" class="hide" onsubmit="cadastrar(event)">
+      <div class="campo"><label>Eu sou</label>
+        <div class="escolha">
+          <label><input type="radio" name="cTipo" value="agricultor" checked><span>🚜 Agricultor</span></label>
+          <label><input type="radio" name="cTipo" value="comprador"><span>🔍 Comprador</span></label>
+          <label><input type="radio" name="cTipo" value="oficina"><span>🔧 Oficina</span></label>
+        </div>
+      </div>
+      <div class="campo"><label>Nome</label><input id="cNome" required autocomplete="name"></div>
+      <div class="campo"><label>E-mail</label><input id="cEmail" type="email" required autocomplete="email"></div>
+      <div class="campo"><label>Senha (mínimo 6 caracteres)</label><input id="cSenha" type="password" minlength="6" required autocomplete="new-password"></div>
+      <button class="btn" style="width:100%" type="submit">Criar conta</button>
+    </form>
+
+    <form id="fEsqueci" class="hide" onsubmit="esqueci(event)">
+      <p class="aviso" style="margin-top:0">Digite seu e-mail. Vamos mandar um link para você criar uma senha nova.</p>
+      <div class="campo"><label>E-mail</label><input id="rEmail" type="email" required></div>
+      <button class="btn" style="width:100%" type="submit">Enviar link</button>
+      <p style="text-align:center;margin:12px 0 0"><button type="button" class="link" onclick="telaAuth('entrar')">Voltar</button></p>
+    </form>
+
+    <form id="fNovaSenha" class="hide" onsubmit="salvarNovaSenha(event)">
+      <div class="campo"><label>Nova senha (mínimo 6 caracteres)</label><input id="nSenha" type="password" minlength="6" required autocomplete="new-password"></div>
+      <button class="btn" style="width:100%" type="submit">Salvar nova senha</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ COMPLETAR PERFIL (contas criadas pelo painel) ============ -->
+<section id="perfil" class="hide">
+  <div class="card auth">
+    <h2>Complete seu cadastro</h2>
+    <form onsubmit="salvarPerfil(event)">
+      <div class="campo"><label>Eu sou</label>
+        <div class="escolha">
+          <label><input type="radio" name="pTipo" value="agricultor" checked><span>🚜 Agricultor</span></label>
+          <label><input type="radio" name="pTipo" value="comprador"><span>🔍 Comprador</span></label>
+          <label><input type="radio" name="pTipo" value="oficina"><span>🔧 Oficina</span></label>
+        </div>
+      </div>
+      <div class="campo"><label>Nome</label><input id="pNome" required></div>
+      <button class="btn" style="width:100%" type="submit">Continuar</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ AGRICULTOR ============ -->
+<section id="agricultor" class="hide">
+  <div class="hero">
+    <h1>Passaporte digital da sua máquina</h1>
+    <p>Registre revisões e trocas de peças, faça a checagem do trator e ganhe um selo de qualidade que valoriza a máquina na hora da venda.</p>
+  </div>
+
+  <div id="lista">
+    <div class="card">
+      <h2>Minhas máquinas</h2>
+      <div id="maquinas"></div>
+      <button class="btn" onclick="mostrarForm()">+ Cadastrar máquina</button>
+    </div>
+  </div>
+
+  <div id="formMaq" class="card hide">
+    <h2>Nova máquina</h2>
+    <form onsubmit="salvarMaquina(event)">
+      <div class="grid">
+        <div><label>Tipo</label>
+          <select id="tipo"><option>Trator</option><option>Pulverizador</option><option>Colheitadeira</option></select></div>
+        <div><label>Marca</label><input id="marca" required placeholder="Ex.: John Deere"></div>
+        <div><label>Modelo</label><input id="modelo" required placeholder="Ex.: 6110J"></div>
+        <div><label>Ano (2020 em diante)</label><input id="ano" type="number" min="2020" max="2030" required></div>
+        <div><label>Nº do chassi</label><input id="serie" required placeholder="Ex.: 1RW6110JXMD123456" style="text-transform:uppercase"></div>
+        <div><label>Horas de uso</label><input id="horas" type="number" min="0" required></div>
+        <div><label>Preço aproximado (R$)</label><input id="preco" type="number" min="0" placeholder="Opcional"></div>
+      </div>
+      <p class="aviso">O número do chassi vira o código do passaporte: o comprador digita o chassi para ver o histórico da máquina. Confira com cuidado, ele não pode ser trocado depois.</p>
+      <p class="aviso">O preço é apenas uma referência para o comprador. Não é preço fixo e pode ser negociado.</p>
+      <div class="row"><button class="btn" type="submit">Salvar</button>
+      <button class="btn sec" type="button" onclick="voltar()">Cancelar</button></div>
+    </form>
+  </div>
+
+  <div id="detalhe" class="hide"></div>
+</section>
+
+<!-- ============ COMPRADOR ============ -->
+<section id="comprador" class="hide">
+  <div class="hero">
+    <h1>Verifique a máquina antes de comprar</h1>
+    <p>Digite o número do chassi da máquina (ou leia o QR Code) para ver o histórico de manutenção e o selo de qualidade.</p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <input id="codigo" placeholder="Nº do chassi" style="flex:1;min-width:200px;text-transform:uppercase">
+      <button class="btn" onclick="buscar()">Verificar</button>
+    </div>
+  </div>
+  <div id="resultado"></div>
+</section>
+
+<!-- ============ PASSAPORTE PÚBLICO (link sem login) ============ -->
+<section id="publico" class="hide">
+  <div id="pubResultado"></div>
+  <div class="card" style="text-align:center">
+    <p style="margin:0 0 10px">Tem uma máquina agrícola? Crie o passaporte digital dela de graça.</p>
+    <button class="btn" onclick="irLogin()">Criar conta ou entrar</button>
+  </div>
+</section>
+
+<!-- ============ OFICINA PARCEIRA ============ -->
+<section id="oficina" class="hide">
+  <div class="hero">
+    <h1>Área da oficina parceira</h1>
+    <p>Digite o chassi da máquina que você atendeu e lance o serviço no passaporte. O registro aparece para o comprador como "lançado pela oficina".</p>
+  </div>
+  <div id="ofAviso"></div>
+  <div class="card">
+    <div class="row">
+      <input id="ofCodigo" placeholder="Nº do chassi" style="flex:1;min-width:200px;text-transform:uppercase">
+      <button class="btn" onclick="buscarOf()">Buscar</button>
+    </div>
+  </div>
+  <div id="ofResultado"></div>
+</section>
+</main>
+
+<footer>AgroPass · Passaporte digital para máquinas agrícolas</footer>
+
+<script>
+// ===== Ligação com o Supabase =====
+// Cole aqui a URL e a chave publishable do projeto "Agropass piloto" (Supabase > Project Settings > API)
+var SUPABASE_URL = "https://uhyeilbxbnplcmnhbhcd.supabase.co";
+var SUPABASE_KEY = "sb_publishable_UEckHmWd1moSuz-jMzNcUQ_69s-poQ_";
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var CHECK=[
+ "Óleo do motor e filtros em dia",
+ "Sistema hidráulico sem vazamentos",
+ "Pneus ou esteiras em bom estado",
+ "Freios funcionando bem",
+ "Embreagem e transmissão sem ruídos ou folgas",
+ "Tomada de potência (TDP) funcionando",
+ "Sistema elétrico, bateria e luzes",
+ "Direção sem folga",
+ "Arrefecimento (radiador, mangueiras)",
+ "Estrutura sem trincas ou soldas suspeitas",
+ "Proteções de segurança (cabine, cinto, proteções da TDP)"
+];
+var usuario=null, perfil=null, atual=null, maqAtual=null;
+var codigoLink=new URLSearchParams(location.search).get("m");
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function brl(n){return Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0})}
+function dt(s){var p=String(s||"").split("-");return p.length==3?p[2]+"/"+p[1]+"/"+p[0]:s}
+function $(i){return document.getElementById(i)}
+function chassi(s){return String(s==null?"":s).toUpperCase().replace(/\s+/g,"")}
+function so(id){["carregando","auth","perfil","agricultor","comprador","oficina","publico"].forEach(function(s){$(s).classList.toggle("hide",s!=id)})}
+function msg(t,tipo){$("authMsg").innerHTML=t?'<div class="msg '+(tipo||"erro")+'">'+esc(t)+'</div>':""}
+function erroPt(e){
+  var m=(e&&e.message)||String(e);
+  if(/Invalid login credentials/i.test(m))return "E-mail ou senha incorretos.";
+  if(/Email not confirmed/i.test(m))return "Você ainda não confirmou o e-mail. Abra o link que enviamos para sua caixa de entrada.";
+  if(/already registered|already been registered/i.test(m))return "Este e-mail já tem conta. Use a aba Entrar.";
+  if(/Password should be at least/i.test(m))return "A senha precisa ter pelo menos 6 caracteres.";
+  if(/rate limit/i.test(m))return "Muitas tentativas. Espere alguns minutos e tente de novo.";
+  if(/Signups not allowed/i.test(m))return "O cadastro está desligado no Supabase (Entrar / Fornecedores).";
+  if(/Invalid API key/i.test(m))return "Chave do Supabase inválida no site.";
+  return m;
+}
+
+// ===== Entrar / Cadastro =====
+function telaAuth(t){
+  msg("");
+  $("fEntrar").classList.toggle("hide",t!="entrar");
+  $("fCadastro").classList.toggle("hide",t!="cadastro");
+  $("fEsqueci").classList.toggle("hide",t!="esqueci");
+  $("fNovaSenha").classList.toggle("hide",t!="novasenha");
+  $("tEntrar").classList.toggle("on",t=="entrar"||t=="esqueci");
+  $("tCadastro").classList.toggle("on",t=="cadastro");
+}
+async function comBotao(e,fn){
+  e.preventDefault();var b=e.target.querySelector("button[type=submit]");b.disabled=true;
+  try{await fn()}catch(x){msg(erroPt(x))}finally{b.disabled=false}
+}
+function entrar(e){comBotao(e,async function(){
+  var r=await sb.auth.signInWithPassword({email:$("eEmail").value.trim(),password:$("eSenha").value});
+  if(r.error)throw r.error;
+})}
+function cadastrar(e){comBotao(e,async function(){
+  var tipo=document.querySelector("input[name=cTipo]:checked").value;
+  var r=await sb.auth.signUp({email:$("cEmail").value.trim(),password:$("cSenha").value,
+    options:{data:{nome:$("cNome").value.trim(),tipo:tipo},emailRedirectTo:location.origin+location.pathname}});
+  if(r.error)throw r.error;
+  if(!r.data.session){
+    telaAuth("entrar");
+    msg("Conta criada! Enviamos um e-mail de confirmação. Clique no link do e-mail e depois entre aqui.","ok");
+  }
+})}
+function esqueci(e){comBotao(e,async function(){
+  var r=await sb.auth.resetPasswordForEmail($("rEmail").value.trim(),{redirectTo:location.origin+location.pathname});
+  if(r.error)throw r.error;
+  telaAuth("entrar");msg("Pronto! Confira seu e-mail para criar uma senha nova.","ok");
+})}
+function salvarNovaSenha(e){comBotao(e,async function(){
+  var r=await sb.auth.updateUser({password:$("nSenha").value});
+  if(r.error)throw r.error;
+  carregarPerfil();
+})}
+async function sair(){await sb.auth.signOut();}
+
+async function carregarPerfil(){
+  so("carregando");
+  var r=await sb.from("perfis").select("nome,tipo").eq("id",usuario.id).maybeSingle();
+  if(r.error){so("auth");msg("Erro ao carregar o perfil: "+r.error.message+". Confira se o arquivo SQL foi rodado no Supabase.");return}
+  perfil=r.data;
+  if(!perfil||!perfil.tipo){
+    $("pNome").value=(perfil&&perfil.nome)||(usuario.user_metadata&&usuario.user_metadata.nome)||"";
+    so("perfil");return;
+  }
+  mostrarArea();
+}
+function salvarPerfil(e){e.preventDefault();(async function(){
+  var tipo=document.querySelector("input[name=pTipo]:checked").value;
+  var r=await sb.from("perfis").upsert({id:usuario.id,nome:$("pNome").value.trim(),tipo:tipo});
+  if(r.error){alert(r.error.message);return}
+  carregarPerfil();
+})()}
+function mostrarArea(){
+  $("userBox").classList.remove("hide");
+  $("userNome").textContent=({agricultor:"🚜 ",comprador:"🔍 ",oficina:"🔧 "}[perfil.tipo]||"")+(perfil.nome||usuario.email);
+  if(perfil.tipo=="oficina"){
+    so("oficina");checarOficina();
+    if(codigoLink){$("ofCodigo").value=codigoLink;codigoLink=null;buscarOf()}
+    return;
+  }
+  if(codigoLink){so("comprador");$("codigo").value=codigoLink;codigoLink=null;buscar();return}
+  if(perfil.tipo=="agricultor"){so("agricultor");voltar()}else{so("comprador")}
+}
+
+sb.auth.onAuthStateChange(function(ev,session){
+  setTimeout(function(){
+    if(ev=="PASSWORD_RECOVERY"){usuario=session&&session.user;so("auth");telaAuth("novasenha");msg("Crie sua nova senha.","ok");return}
+    if(session&&session.user){
+      var novo=!usuario||usuario.id!=session.user.id;
+      usuario=session.user;
+      if(novo)carregarPerfil();
+    }else{
+      usuario=null;perfil=null;$("userBox").classList.add("hide");
+      if(codigoLink){verPublico(codigoLink);return}
+      so("auth");telaAuth("entrar");
+    }
+  },0);
+});
+
+// ===== Selo =====
+function pct(c){c=c||{};var n=0;CHECK.forEach(function(_,i){if(c[i])n++});return Math.round(n*100/CHECK.length)}
+function selo(c,nReg){
+  var p=pct(c);
+  if(p==100&&nReg>=3)return "Ouro";
+  if(p>=80&&nReg>=2)return "Prata";
+  if(p>=60&&nReg>=1)return "Bronze";
+  return "Sem";
+}
+function seloHtml(c,nReg){var s=selo(c,nReg);return '<span class="selo '+s+'" title="Selo de transparência">'+(s=="Sem"?"Sem selo ainda":"Transparência "+s)+'</span>'}
+function explicaSelo(){
+  return '<details class="explica"><summary>O que significa o selo de transparência?</summary>'+
+    '<p style="margin:6px 0 0">Mostra o quanto o dono documentou a máquina. Não é laudo técnico nem garantia do estado da máquina.</p><ul>'+
+    '<li><b>Bronze:</b> dono conferiu 60% ou mais da checagem e tem 1 registro de manutenção.</li>'+
+    '<li><b>Prata:</b> 80% ou mais da checagem e 2 registros.</li>'+
+    '<li><b>Ouro:</b> checagem completa e 3 registros ou mais.</li></ul>'+
+    '<p style="margin:6px 0 0">Registros marcados <b>"Informado pelo dono"</b> são autodeclarados. Os marcados <b>"🔧 Lançado pela oficina"</b> foram registrados por uma oficina parceira aprovada pelo AgroPass.</p></details>';
+}
+
+// ===== Fotos =====
+var BUCKET="fotos";
+// Diminui a foto antes de enviar (economiza internet e espaço)
+function reduzir(file){return new Promise(function(ok){
+  if(!/^image\//.test(file.type)||/gif|svg/.test(file.type)){ok(file);return}
+  var img=new Image(),u=URL.createObjectURL(file);
+  img.onload=function(){
+    var k=Math.min(1,1600/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(function(b){ok(b||file)},"image/jpeg",0.8);
+  };
+  img.onerror=function(){URL.revokeObjectURL(u);ok(file)};
+  img.src=u;
+})}
+async function enviarFotos(files,privado){
+  var paths=[];files=files||[];var bucket=privado?"privado":BUCKET;
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    if(f.size>10*1024*1024&&!/^image\//.test(f.type))throw new Error("O arquivo "+f.name+" passa de 10 MB.");
+    var b=await reduzir(f);
+    var ext=b.type=="image/jpeg"?"jpg":((f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin");
+    var p=usuario.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+    var r=await sb.storage.from(bucket).upload(p,b,{contentType:b.type||f.type||"application/octet-stream"});
+    if(r.error)throw r.error;
+    paths.push(privado?"privado:"+p:p);
+  }
+  return paths;
+}
+function todasFotos(m){
+  var p=[],f=m.fotos||{};Object.keys(f).forEach(function(k){if(f[k])p.push(f[k])});
+  (m.registros||[]).forEach(function(x){p=p.concat(x.fotos||[])});
+  return p;
+}
+async function urlsFotos(paths){
+  var u={},priv=[];if(!paths.length)return u;
+  paths.forEach(function(p){
+    if(p.indexOf("privado:")==0)priv.push(p.slice(8));
+    else u[p]=sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+  });
+  if(priv.length){
+    try{var r=await sb.storage.from("privado").createSignedUrls(priv,3600);
+      (r.data||[]).forEach(function(x){if(x.signedUrl)u["privado:"+x.path]=x.signedUrl});}catch(e){}
+  }
+  return u;
+}
+function fotosHtml(paths,urls){
+  if(!paths||!paths.length)return "";
+  var h='<div class="fotos">';
+  paths.forEach(function(p){
+    var u=urls[p];if(!u)return;
+    if(/\.(jpe?g|png|webp|heic|gif)$/i.test(p))h+='<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="Comprovante" loading="lazy"></a>';
+    else h+='<a class="doc" href="'+esc(u)+'" target="_blank" rel="noopener">📄 Ver documento</a>';
+  });
+  return h+'</div>';
+}
+var FOTOS_MAQ=[["chassi","Plaqueta do chassi"],["horimetro","Horímetro (horas)"]];
+function regHtml(x,urls){
+  return '<div class="hist'+(x.por_oficina?' of':'')+'"><b>'+esc(x.tipo)+'</b> <small>· '+dt(x.data)+(x.horas!=null?' · '+esc(x.horas)+' h':'')+'</small>'+
+    (x.por_oficina?'<br><span class="tag">🔧 Lançado pela oficina '+esc(x.oficina_nome||"")+'</span>':'<br><span class="tag dono">Informado pelo dono</span>')+
+    '<br>'+esc(x.descricao)+fotosHtml(x.fotos,urls)+'</div>';
+}
+function porData(a,b){return a.data<b.data?1:-1}
+function camposReg(px,botao){
+  return '<div class="grid">'+
+   '<div><label>Data</label><input id="'+px+'data" type="date" required></div>'+
+   '<div><label>Tipo</label><select id="'+px+'tipo"><option>Revisão</option><option>Troca de peça</option><option>Troca de óleo/filtros</option><option>Reparo</option><option>Outro</option></select></div>'+
+   '<div><label>Horas na máquina</label><input id="'+px+'horas" type="number" min="0"></div></div>'+
+   '<div style="margin-top:12px"><label>Descrição (ex.: peça trocada, oficina, nota fiscal nº)</label><textarea id="'+px+'desc" rows="2" required></textarea></div>'+
+   '<div style="margin-top:12px"><label>Fotos da nota fiscal ou do serviço (opcional, pode escolher várias)</label><input id="'+px+'fotos" type="file" accept="image/*,application/pdf" multiple>'+
+   '<p class="aviso" style="margin:6px 0 0">⚠️ Antes de fotografar, cubra o <b>CPF</b> e o <b>endereço</b> com um papel ou com o dedo. As fotos ficam visíveis para quem consultar o passaporte.</p>'+
+   '<label class="confirma"><input type="checkbox" id="'+px+'cpf"><span>Confirmo que cobri o CPF e o endereço nas fotos</span></label></div>'+
+   '<div style="margin-top:12px"><button class="btn" type="submit">'+botao+'</button></div>';
+}
+async function salvarReg(e,px,maq){
+  e.preventDefault();var b=e.target.querySelector("button[type=submit]"),t=b.textContent;b.disabled=true;b.textContent="Enviando…";
+  try{
+    if($(px+"fotos").files.length&&!$(px+"cpf").checked){alert("Antes de enviar fotos, confirme que cobriu o CPF e o endereço.");return false}
+    var fotos=await enviarFotos($(px+"fotos").files);
+    var r=await sb.from("registros").insert({maquina:maq,data:$(px+"data").value,tipo:$(px+"tipo").value,
+      horas:num($(px+"horas").value),descricao:$(px+"desc").value.trim(),fotos:fotos});
+    if(r.error)throw r.error;
+    return true;
+  }catch(x){alert("Não foi possível salvar: "+((x&&x.message)||x));return false}
+  finally{b.disabled=false;b.textContent=t}
+}
+
+// ===== Agricultor =====
+async function listar(){
+  $("maquinas").innerHTML='<div class="vazio">Carregando…</div>';
+  var r=await sb.from("maquinas").select("id,tipo,marca,modelo,ano,serie,checagem,registros(count)").order("criado",{ascending:false});
+  if(r.error){$("maquinas").innerHTML='<div class="vazio">Erro: '+esc(r.error.message)+'</div>';return}
+  var h="";
+  if(!r.data.length)h='<div class="vazio">Nenhuma máquina cadastrada ainda.</div>';
+  r.data.forEach(function(m){
+    var n=(m.registros&&m.registros[0]&&m.registros[0].count)||0;
+    h+='<div class="maq" data-id="'+esc(m.id)+'" onclick="abrir(this.dataset.id)"><div><b>'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</b><small>'+esc(m.ano)+' · chassi '+esc(m.serie||m.id)+'</small></div>'+seloHtml(m.checagem,n)+'</div>';
+  });
+  $("maquinas").innerHTML=h;
+}
+function mostrarForm(){$("lista").classList.add("hide");$("detalhe").classList.add("hide");$("formMaq").classList.remove("hide")}
+function voltar(){$("formMaq").classList.add("hide");$("detalhe").classList.add("hide");$("lista").classList.remove("hide");listar()}
+function num(v){return v===""||v==null?null:Number(v)}
+async function salvarMaquina(e){
+  e.preventDefault();var b=e.target.querySelector("button[type=submit]");b.disabled=true;
+  var id=chassi($("serie").value);
+  if(id.length<5){b.disabled=false;alert("Digite o número do chassi completo.");return}
+  var r=await sb.from("maquinas").insert({id:id,tipo:$("tipo").value,marca:$("marca").value.trim(),modelo:$("modelo").value.trim(),
+    ano:num($("ano").value),serie:id,horas:num($("horas").value),preco:num($("preco").value),checagem:{}});
+  b.disabled=false;
+  if(r.error){
+    if(r.error.code=="23505"||/duplicate|unique/i.test(r.error.message))alert("Já existe uma máquina cadastrada com o chassi "+id+".");
+    else alert("Não foi possível salvar: "+r.error.message);
+    return}
+  e.target.reset();$("formMaq").classList.add("hide");abrir(id);
+}
+async function abrir(id){
+  atual=id;
+  var r=await sb.from("maquinas").select("*,registros(data,tipo,horas,descricao,fotos,por_oficina,oficina_nome)").eq("id",id).maybeSingle();
+  if(r.error||!r.data){alert("Máquina não encontrada.");voltar();return}
+  maqAtual=r.data;var m=r.data,regs=m.registros||[],fm=m.fotos||{};
+  var urls=await urlsFotos(todasFotos(m));
+  $("lista").classList.add("hide");$("formMaq").classList.add("hide");$("detalhe").classList.remove("hide");
+  var p=pct(m.checagem),h='';
+  h+='<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</h2><small class="aviso">'+esc(m.ano)+' · chassi <b>'+esc(m.serie||id)+'</b> · '+esc(m.horas)+' h'+(chassi(m.serie)!=id?' · código '+esc(id):'')+'</small></div>'+seloHtml(m.checagem,regs.length)+'</div>';
+  if(m.preco)h+='<p style="margin:12px 0 0"><span class="preco">≈ '+brl(m.preco)+'</span><br><span class="aviso">Preço aproximado, não é preço fixo.</span></p>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn sec" onclick="voltar()">← Voltar</button><button class="btn sec" onclick="qr()">Gerar QR Code</button><button class="btn sec" onclick="whats()">Compartilhar no WhatsApp</button><button class="btn sec" onclick="copiarLink(this)">Copiar link</button><button class="mini" onclick="excluir()">Excluir máquina</button></div>'+
+    '<p class="aviso" style="margin:8px 0 0">Coloque o link ou o QR Code no anúncio da máquina. O comprador abre o passaporte sem precisar criar conta.</p><div id="qr" style="margin-top:12px"></div>'+explicaSelo()+'</div>';
+
+  h+='<div class="card"><h2>Fotos de comprovação</h2><p class="aviso" style="margin-top:0">Tire foto da plaqueta do chassi e do horímetro. A foto da plaqueta fica visível só para você e para oficinas parceiras: o comprador vê apenas que o chassi foi conferido por foto.</p><div class="grid">';
+  FOTOS_MAQ.forEach(function(f){
+    var p=fm[f[0]];
+    h+='<div class="slot"><label>'+f[1]+'</label>'+(p&&urls[p]?'<a href="'+esc(urls[p])+'" target="_blank" rel="noopener"><img src="'+esc(urls[p])+'" alt="'+esc(f[1])+'"></a>':'<div class="semfoto">Sem foto</div>')+
+      '<label class="arq"><span>'+(p?'Trocar foto':'Enviar foto')+'</span><input type="file" accept="image/*" onchange="fotoMaq(\''+f[0]+'\',this)"></label></div>';
+  });
+  h+='</div></div>';
+
+  h+='<div class="card"><h2>Checagem da máquina</h2><div class="bar"><div style="width:'+p+'%"></div></div><small class="aviso">'+p+'% dos itens conferidos</small>';
+  CHECK.forEach(function(t,i){h+='<label class="check" style="font-size:1rem;color:inherit;margin:0"><input type="checkbox" '+((m.checagem||{})[i]?'checked':'')+' onchange="marcar('+i+',this.checked)"><span>'+esc(t)+'</span></label>'});
+  h+='</div>';
+
+  h+='<div class="card"><h2>Histórico de manutenção</h2>';
+  var rs=regs.slice().sort(porData);
+  if(!rs.length)h+='<div class="vazio">Nenhum registro ainda.</div>';
+  rs.forEach(function(x){h+=regHtml(x,urls)});
+  h+='<hr style="border:0;border-top:1px solid var(--borda);margin:14px 0"><h2>Novo registro</h2><form onsubmit="addReg(event)">'+camposReg("r","Adicionar ao histórico")+'</form></div>';
+  $("detalhe").innerHTML=h;
+}
+async function marcar(i,v){
+  var c=Object.assign({},maqAtual.checagem||{});c[i]=v;
+  var r=await sb.from("maquinas").update({checagem:c}).eq("id",atual);
+  if(r.error){alert("Não foi possível salvar: "+r.error.message);return}
+  var y=window.scrollY;await abrir(atual);window.scrollTo(0,y);
+}
+async function addReg(e){
+  if(await salvarReg(e,"r",atual)){var y=window.scrollY;await abrir(atual);window.scrollTo(0,y)}
+}
+async function fotoMaq(k,inp){
+  if(!inp.files.length)return;
+  var txt=inp.parentNode.querySelector("span");txt.textContent="Enviando…";
+  try{
+    var p=(await enviarFotos([inp.files[0]],k=="chassi"))[0];
+    var f=Object.assign({},maqAtual.fotos||{});f[k]=p;
+    var r=await sb.from("maquinas").update({fotos:f}).eq("id",atual);
+    if(r.error)throw r.error;
+    var y=window.scrollY;await abrir(atual);window.scrollTo(0,y);
+  }catch(x){alert("Não foi possível enviar a foto: "+((x&&x.message)||x));txt.textContent="Enviar foto"}
+}
+async function excluir(){
+  if(!confirm("Excluir esta máquina e todo o histórico?"))return;
+  var r=await sb.from("maquinas").delete().eq("id",atual);
+  if(r.error){alert(r.error.message);return}
+  voltar();
+}
+function linkMaq(id){return location.origin+location.pathname+"?m="+encodeURIComponent(id)}
+function textoCompartilhar(){var m=maqAtual||{};return "Passaporte AgroPass – "+[m.tipo,m.marca,m.modelo,m.ano].filter(Boolean).join(" ")+": histórico de manutenção e selo de transparência. "+linkMaq(atual)}
+function whats(){window.open("https://wa.me/?text="+encodeURIComponent(textoCompartilhar()),"_blank","noopener")}
+function copiarLink(b){
+  var l=linkMaq(atual);
+  function ok(){var t=b.textContent;b.textContent="Link copiado ✓";setTimeout(function(){b.textContent=t},2000)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(ok,function(){prompt("Copie o link:",l)});
+  else prompt("Copie o link:",l);
+}
+function qr(){
+  var el=$("qr");
+  if(typeof qrcode==="undefined"){el.innerHTML='<span class="aviso">Não foi possível carregar o gerador de QR Code. Verifique a internet.</span>';return}
+  var q=qrcode(0,"M");q.addData(linkMaq(atual));q.make();
+  el.innerHTML=q.createSvgTag(5,2)+'<p class="aviso">Aponte a câmera do celular para abrir o passaporte desta máquina.<br>Link: '+esc(linkMaq(atual))+'</p>';
+}
+
+// ===== Comprador =====
+async function consultar(id){
+  var r=await sb.rpc("ver_maquina",{codigo:id});
+  if(r.error)throw r.error;
+  var m=r.data;if(!m)return null;
+  m._urls=await urlsFotos(todasFotos(m));
+  return m;
+}
+function passaporteHtml(m){
+  var regs=(m.registros||[]).slice().sort(porData),fm=m.fotos||{},urls=m._urls||{},h="";
+  var nOf=regs.filter(function(x){return x.por_oficina}).length;
+  h+='<div class="alerta">⚠️ O passaporte reúne informações do dono e de oficinas parceiras. Ele <b>não substitui a vistoria</b> da máquina por um mecânico de sua confiança, nem a conferência do chassi e da nota fiscal de origem.</div>';
+  h+='<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</h2><small class="aviso">'+esc(m.ano)+' · chassi '+esc(m.serie||m.id)+' · '+esc(m.horas)+' h</small></div>'+seloHtml(m.checagem,regs.length)+'</div>';
+  if(m.preco)h+='<p style="margin:12px 0 0"><span class="preco">≈ '+brl(m.preco)+'</span><br><span class="aviso">Preço aproximado, não é preço fixo.</span></p>';
+  h+='<p class="aviso">Checagem informada pelo dono: '+pct(m.checagem)+'% dos itens · '+(regs.length-nOf)+' registro(s) informado(s) pelo dono'+(nOf?' · <b>'+nOf+' lançado(s) por oficina parceira</b>':'')+'.</p>'+
+    (m.chassi_conferido?'<p class="ok" style="margin:6px 0 0">✅ Plaqueta do chassi conferida por foto</p>':'')+explicaSelo()+'</div>';
+  var temFoto=FOTOS_MAQ.some(function(f){return fm[f[0]]&&urls[fm[f[0]]]});
+  if(temFoto){
+    h+='<div class="card"><h2>Fotos de comprovação</h2><div class="grid">';
+    FOTOS_MAQ.forEach(function(f){var p=fm[f[0]];if(p&&urls[p])h+='<div class="slot"><label>'+f[1]+(f[0]=="chassi"?' (visível só para oficinas)':'')+'</label><a href="'+esc(urls[p])+'" target="_blank" rel="noopener"><img src="'+esc(urls[p])+'" alt="'+esc(f[1])+'"></a></div>'});
+    h+='</div></div>';
+  }
+  h+='<div class="card"><h2>Histórico de manutenção</h2>';
+  if(!regs.length)h+='<div class="vazio">Sem registros.</div>';
+  regs.forEach(function(x){h+=regHtml(x,urls)});
+  h+='</div><div class="card"><h2>Itens da checagem</h2>';
+  CHECK.forEach(function(t,i){h+='<div>'+((m.checagem||{})[i]?'✅':'⬜')+' '+esc(t)+'</div>'});
+  h+='</div>';
+  return h;
+}
+async function verPublico(cod){
+  so("publico");
+  var id=chassi(cod);
+  $("pubResultado").innerHTML='<div class="card vazio">Carregando o passaporte…</div>';
+  try{var m=await consultar(id)}catch(x){$("pubResultado").innerHTML='<div class="card vazio">Não foi possível abrir o passaporte: '+esc(x.message)+'</div>';return}
+  $("pubResultado").innerHTML=m?passaporteHtml(m):naoAchou(id);
+}
+function irLogin(){
+  codigoLink=null;
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  so("auth");telaAuth("entrar");
+}
+function naoAchou(id){return '<div class="card vazio">Nenhuma máquina encontrada com o chassi '+esc(id)+'. Confira o número e tente de novo.</div>'}
+async function buscar(){
+  var id=chassi($("codigo").value);
+  if(!id)return;
+  $("codigo").value=id;
+  $("resultado").innerHTML='<div class="card vazio">Buscando…</div>';
+  try{var m=await consultar(id)}catch(x){$("resultado").innerHTML='<div class="card vazio">Erro: '+esc(x.message)+'</div>';return}
+  $("resultado").innerHTML=m?passaporteHtml(m):naoAchou(id);
+}
+
+// ===== Oficina parceira =====
+var ofAprovada=false,ofMaq=null;
+async function checarOficina(){
+  var r=await sb.from("oficinas_aprovadas").select("id").eq("id",usuario.id).maybeSingle();
+  ofAprovada=!!(r.data);
+  $("ofAviso").innerHTML=ofAprovada?'':'<div class="msg erro">Seu cadastro de oficina está aguardando aprovação do AgroPass. Enquanto isso você pode consultar máquinas, mas ainda não pode lançar serviços. Informe este e-mail ao AgroPass: <b>'+esc(usuario.email)+'</b></div>';
+  if(ofMaq)mostrarOf();
+}
+async function buscarOf(){
+  var id=chassi($("ofCodigo").value);
+  if(!id)return;
+  $("ofCodigo").value=id;
+  $("ofResultado").innerHTML='<div class="card vazio">Buscando…</div>';
+  try{ofMaq=await consultar(id)}catch(x){$("ofResultado").innerHTML='<div class="card vazio">Erro: '+esc(x.message)+'</div>';return}
+  if(!ofMaq){$("ofResultado").innerHTML=naoAchou(id);return}
+  mostrarOf();
+}
+function mostrarOf(){
+  var h="";
+  if(ofAprovada)h+='<div class="card"><h2>Lançar serviço nesta máquina</h2><form onsubmit="addRegOf(event)">'+camposReg("o","Lançar no passaporte")+'</form></div>';
+  $("ofResultado").innerHTML=h+passaporteHtml(ofMaq);
+}
+async function addRegOf(e){
+  if(await salvarReg(e,"o",ofMaq.id)){alert("Serviço lançado no passaporte da máquina.");buscarOf()}
+}
+$("ofCodigo").addEventListener("keydown",function(e){if(e.key==="Enter")buscarOf()});
+$("codigo").addEventListener("keydown",function(e){if(e.key==="Enter")buscar()});
+</script>
+</body>
+</html>
