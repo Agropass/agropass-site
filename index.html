@@ -481,9 +481,10 @@ async function abrir(id){
   maqAtual=r.data;var m=r.data,regs=m.registros||[],fm=m.fotos||{};
   var urls=await urlsFotos(todasFotos(m));
   var padrao=(!m.plano&&marcaPlano(m))?await buscarPadrao(m):[];
+  padraoAtual=padrao;
   $("lista").classList.add("hide");$("formMaq").classList.add("hide");$("detalhe").classList.remove("hide");
   var p=pct(m.checagem),h='';
-  h+='<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</h2><small class="aviso">'+esc(m.ano)+' · chassi <b>'+esc(m.serie||id)+'</b> · '+esc(m.horas)+' h'+(chassi(m.serie)!=id?' · código '+esc(id):'')+'</small></div>'+seloHtml(m.checagem,regs.length)+'</div>';
+  h+='<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(m.tipo)+' '+esc(m.marca)+' '+esc(m.modelo)+'</h2><small class="aviso">'+esc(m.ano)+' · chassi <b>'+esc(m.serie||id)+'</b> · <span id="horasMaq">'+esc(m.horas)+'</span> h'+(chassi(m.serie)!=id?' · código '+esc(id):'')+'</small></div><span id="seloMaq">'+seloHtml(m.checagem,regs.length)+'</span></div>';
   if(m.preco)h+='<p style="margin:12px 0 0"><span class="preco">≈ '+brl(m.preco)+'</span><br><span class="aviso">Preço aproximado, não é preço fixo.</span></p>';
   h+='<div class="row" style="margin-top:12px"><button class="btn sec" onclick="voltar()">← Voltar</button><button class="btn sec" onclick="qr()">Gerar QR Code</button><button class="mini" onclick="excluir()">Excluir máquina</button></div><div id="qr" style="margin-top:12px"></div></div>';
 
@@ -497,22 +498,26 @@ async function abrir(id){
 
   h+=planoHtml(m,padrao);
 
-  h+='<div class="card"><h2>Checagem da máquina</h2><div class="bar"><div style="width:'+p+'%"></div></div><small class="aviso">'+p+'% dos itens conferidos</small>';
-  CHECK.forEach(function(t,i){h+='<label class="check" style="font-size:1rem;color:inherit;margin:0"><input type="checkbox" '+((m.checagem||{})[i]?'checked':'')+' onchange="marcar('+i+',this.checked)"><span>'+esc(t)+'</span></label>'});
-  h+='</div>';
+  h+=checkHtml(m);
 
   h+='<div class="card"><h2>Histórico de manutenção</h2>';
   var rs=regs.slice().sort(porData);
   if(!rs.length)h+='<div class="vazio">Nenhum registro ainda.</div>';
   rs.forEach(function(x){h+=regHtml(x,urls)});
-  h+='<hr style="border:0;border-top:1px solid var(--borda);margin:14px 0"><h2>Novo registro</h2><form onsubmit="addReg(event)">'+planoChecks(m)+camposReg("r","Adicionar ao histórico")+'</form></div>';
+  h+='<hr style="border:0;border-top:1px solid var(--borda);margin:14px 0"><h2>Novo registro</h2><form onsubmit="addReg(event)"><div id="pmForm">'+planoChecks(m)+'</div>'+camposReg("r","Adicionar ao histórico")+'</form></div>';
   $("detalhe").innerHTML=h;
 }
+function checkHtml(m){
+  var p=pct(m.checagem),h='<div class="card" id="cardCheck"><h2>Checagem da máquina</h2><div class="bar"><div style="width:'+p+'%"></div></div><small class="aviso">'+p+'% dos itens conferidos</small>';
+  CHECK.forEach(function(t,i){h+='<label class="check" style="font-size:1rem;color:inherit;margin:0"><input type="checkbox" '+((m.checagem||{})[i]?'checked':'')+' onchange="marcar('+i+',this.checked)"><span>'+esc(t)+'</span></label>'});
+  return h+'</div>';
+}
 async function marcar(i,v){
-  var c=Object.assign({},maqAtual.checagem||{});c[i]=v;
+  var antes=maqAtual.checagem||{};
+  var c=Object.assign({},antes);c[i]=v;
+  maqAtual.checagem=c;redesenhar();
   var r=await sb.from("maquinas").update({checagem:c}).eq("id",atual);
-  if(r.error){alert("Não foi possível salvar: "+r.error.message);return}
-  var y=window.scrollY;await abrir(atual);window.scrollTo(0,y);
+  if(r.error){maqAtual.checagem=antes;redesenhar();alert("Não foi possível salvar: "+r.error.message)}
 }
 async function addReg(e){
   if(await salvarReg(e,"r",atual)){try{await aplicarRegistroNoPlano()}catch(x){}var y=window.scrollY;await abrir(atual);window.scrollTo(0,y)}
@@ -620,29 +625,44 @@ function planoChecks(m){
     pl.itens.map(function(it,i){return '<label><input type="checkbox" class="pmChk" value="'+i+'"><span>'+esc(acento(it.item))+'</span></label>'}).join("")+
     '<p class="aviso" style="margin:4px 0 0">Os itens marcados voltam a contar a partir da data e das horas deste registro.</p></div>';
 }
-async function salvarPlano(pl){
-  var r=await sb.from("maquinas").update({plano:pl}).eq("id",atual);
-  if(r.error){
-    if(/plano/.test(r.error.message))alert("Falta criar a coluna \"plano\" na tabela maquinas do Supabase. Rode o arquivo plano_no_site.sql no SQL Editor.");
-    else alert("Não foi possível salvar o plano: "+r.error.message);
-    return false}
-  maqAtual.plano=pl;return true;
+var padraoAtual=[];
+function trocar(id,html){var el=$(id);if(!el)return;var t=document.createElement("div");t.innerHTML=html;el.replaceWith(t.firstChild)}
+function redesenhar(){
+  var m=maqAtual;if(!m)return;
+  trocar("cardPlano",planoHtml(m,padraoAtual));
+  trocar("cardCheck",checkHtml(m));
+  if($("seloMaq"))$("seloMaq").innerHTML=seloHtml(m.checagem,(m.registros||[]).length);
+  if($("horasMaq"))$("horasMaq").textContent=m.horas==null?"":m.horas;
+  if($("pmForm"))$("pmForm").innerHTML=planoChecks(m);
 }
-async function recarregarMantendo(){var y=window.scrollY;await abrir(atual);window.scrollTo(0,y)}
+function erroPlano(r){
+  if(/plano/.test(r.error.message))alert("Falta criar a coluna \"plano\" na tabela maquinas do Supabase. Rode o arquivo plano_no_site.sql no SQL Editor.");
+  else alert("Não foi possível salvar: "+r.error.message);
+}
+// Muda na tela na hora e salva no Supabase em seguida; se der erro, desfaz.
+async function salvarMaq(campos){
+  var antes={};Object.keys(campos).forEach(function(k){antes[k]=maqAtual[k];maqAtual[k]=campos[k]});
+  redesenhar();
+  var r=await sb.from("maquinas").update(campos).eq("id",atual);
+  if(r.error){Object.keys(antes).forEach(function(k){maqAtual[k]=antes[k]});redesenhar();erroPlano(r);return false}
+  return true;
+}
+async function salvarPlano(pl){return salvarMaq({plano:pl})}
 async function ativarPlano(b){
   b.disabled=true;
-  var padrao=await buscarPadrao(maqAtual);
+  var padrao=padraoAtual.length?padraoAtual:await buscarPadrao(maqAtual);
   var serie=$("pmSerie")?$("pmSerie").value:(seriesDe(padrao)[0]||"");
   var itens=padrao.filter(function(x){return (x.serie_chassi||"")==serie}).map(function(x){
     return {item:x.item,tipo:x.tipo,h:x.intervalo_horas,m:x.intervalo_meses,prim:x.primeira_troca_horas,cod:x.codigo_peca,obs:x.observacao,conf:x.confirmado,ult_h:null,ult_d:null,desde:hojeISO()};
   });
   if(!itens.length){b.disabled=false;alert("Plano não encontrado para este modelo.");return}
-  if(await salvarPlano({marca:padrao[0].marca,modelo:padrao[0].modelo,serie:serie||null,ativado:hojeISO(),itens:itens}))await recarregarMantendo();
-  b.disabled=false;
+  await salvarPlano({marca:padrao[0].marca,modelo:padrao[0].modelo,serie:serie||null,ativado:hojeISO(),itens:itens});
+  if(b.isConnected)b.disabled=false;
 }
 async function desativarPlano(){
   if(!confirm("Desativar o plano preventivo desta máquina? As datas das últimas trocas do plano serão apagadas (o histórico de manutenção continua)."))return;
-  if(await salvarPlano(null))await recarregarMantendo();
+  if(!padraoAtual.length)padraoAtual=await buscarPadrao(maqAtual);
+  await salvarPlano(null);
 }
 async function feitoAgora(i,b){
   var pl=JSON.parse(JSON.stringify(maqAtual.plano));var it=pl.itens[i];
@@ -650,23 +670,15 @@ async function feitoAgora(i,b){
   var hs=prompt("Com quantas horas no horímetro foi feito \""+acento(it.item)+"\"?",hor);
   if(hs===null)return;
   hs=Number(String(hs).replace(",","."));if(!(hs>=0)){alert("Digite um número de horas válido.");return}
-  b.disabled=true;
   it.ult_h=Math.round(hs);it.ult_d=hojeISO();
-  if(await salvarPlano(pl)){
-    if(hs>(Number(maqAtual.horas)||0))await sb.from("maquinas").update({horas:Math.round(hs)}).eq("id",atual);
-    await recarregarMantendo();
-  }
-  b.disabled=false;
+  var campos={plano:pl};if(hs>(Number(maqAtual.horas)||0))campos.horas=Math.round(hs);
+  await salvarMaq(campos);
 }
 async function atualizarHorimetro(b){
   var v=Number($("pmHor").value);
   if(!($("pmHor").value!=="")||!(v>=0)){alert("Digite as horas atuais do horímetro.");return}
   if(v<horAtual(maqAtual)&&!confirm("O valor é menor que o horímetro registrado ("+horAtual(maqAtual)+" h). Salvar mesmo assim?"))return;
-  b.disabled=true;
-  var r=await sb.from("maquinas").update({horas:Math.round(v)}).eq("id",atual);
-  b.disabled=false;
-  if(r.error){alert("Não foi possível salvar: "+r.error.message);return}
-  await recarregarMantendo();
+  await salvarMaq({horas:Math.round(v)});
 }
 async function aplicarRegistroNoPlano(){
   var marcados=[].slice.call(document.querySelectorAll(".pmChk:checked")).map(function(c){return Number(c.value)});
