@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgroPass – Passaporte digital de máquinas agrícolas</title>
+<meta name="description" content="O histórico da sua máquina agrícola, provado pelo número de chassi e conferível por QR code. Oficina lança o serviço, você resgata o passaporte. Planos a partir de R$ 20/mês; oficina parceira grátis.">
+<meta property="og:title" content="AgroPass Tecnologia — O passaporte da sua máquina">
+<meta property="og:description" content="Histórico de manutenção da máquina agrícola vinculado ao chassi, conferível por QR code. 50 primeiros cadastros no Show Rural: 1 ano grátis.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://agropass.tec.br">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -94,6 +99,35 @@ label.arq input{display:none}
 .frota b{display:block;font-size:1.5rem;line-height:1.1}
 .frota small{color:var(--cinza)}
 .frota .alerta{background:#fff8e6;border-color:#f0d9a0}
+
+/* ===== Landing (página inicial pública) ===== */
+.landing{margin-bottom:24px}
+.landing .hero2{background:linear-gradient(135deg,#073b2c,#1f6b3a);color:#fff;border-radius:16px;padding:34px 26px;text-align:center;margin-bottom:16px}
+.landing .hero2 h1{margin:10px 0 10px;font-size:1.9rem;line-height:1.2}
+.landing .hero2 p{margin:0 auto 18px;max-width:640px;color:#dff0d8;font-size:1.05rem}
+.landing .escudo{width:64px;height:64px;margin:0 auto}
+.oferta{display:inline-block;background:#ffd200;color:#073b2c;font-weight:800;padding:8px 16px;border-radius:999px;margin-bottom:16px}
+.cta{display:inline-block;background:#ffd200;color:#073b2c;font-weight:800;padding:13px 26px;border-radius:10px;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
+.cta.sec2{background:transparent;color:#fff;border:2px solid #ffffffaa;margin-left:8px}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.passo{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px}
+.passo .num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--verde);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:10px}
+.passo h3{margin:0 0 6px;font-size:1.05rem}.passo p{margin:0;color:var(--cinza)}
+.planos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+.plano{background:#fff;border:1.5px solid var(--borda);border-radius:14px;padding:20px;text-align:center}
+.plano.destaque{border-color:var(--verde);box-shadow:0 4px 18px rgba(31,107,58,.15)}
+.plano h3{margin:0 0 4px}.plano .preco{font-size:1.8rem;font-weight:800;color:var(--verde)}
+.plano .preco small{font-size:.9rem;color:var(--cinza);font-weight:400}
+.plano ul{list-style:none;padding:0;margin:12px 0;color:var(--cinza);font-size:.95rem}
+.plano li{margin:6px 0}
+.landing h2.sec{font-size:1.35rem;margin:26px 0 12px;text-align:center}
+.faq details{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px 16px;margin-bottom:8px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{margin:8px 0 0;color:var(--cinza)}
+.legal{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:22px;margin-bottom:16px}
+.legal h2{margin-top:0}.legal p,.legal li{color:var(--texto)}
+footer a{color:var(--verde)}
+.aceite{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;color:var(--cinza);margin:12px 0}
+.aceite input{width:18px;height:18px;flex:none;margin-top:2px}
 </style>
 </head>
 <body>
@@ -107,11 +141,48 @@ label.arq input{display:none}
 
 <!-- ============ ENTRAR / CADASTRO ============ -->
 <section id="auth" class="hide">
-  <div class="hero">
-    <h1>Bem-vindo ao AgroPass</h1>
-    <p>O passaporte digital da máquina agrícola. Entre ou crie sua conta grátis.</p>
+
+  <div class="landing">
+    <div class="hero2">
+      <svg class="escudo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L88 18 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V18 Z" fill="none" stroke="#ffd200" stroke-width="7"/><path d="M33 50 L46 63 L70 36" fill="none" stroke="#ffd200" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="oferta">Show Rural 2027 · 50 primeiros cadastros: 1 ano grátis</div>
+      <h1>O histórico da sua máquina, provado pelo chassi.</h1>
+      <p>O AgroPass é o passaporte digital da máquina agrícola: cada revisão e manutenção registrada e conferível por QR code — pra você cuidar melhor, vender por mais e comprar sem medo.</p>
+      <button class="cta" onclick="telaAuth('cadastro');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta</button>
+      <a class="cta sec2" href="#como-funciona">Como funciona</a>
+    </div>
+
+    <h2 class="sec" id="como-funciona">Como funciona</h2>
+    <div class="passos">
+      <div class="passo"><span class="num">1</span><h3>A oficina lança o serviço</h3><p>Revisão, troca de óleo, peça trocada: tudo registrado pelo número de chassi da máquina.</p></div>
+      <div class="passo"><span class="num">2</span><h3>Você resgata o passaporte</h3><p>Crie sua conta e o histórico da máquina passa a ser seu, com código de resgate ou transferência.</p></div>
+      <div class="passo"><span class="num">3</span><h3>Qualquer pessoa confere pelo QR</h3><p>Aponte a câmera no adesivo da máquina e veja o histórico. Sem expor seus dados pessoais.</p></div>
+    </div>
+
+    <h2 class="sec">Planos</h2>
+    <div class="planos">
+      <div class="plano destaque"><h3>Produtor</h3><div class="preco">R$ 20<small>/mês</small></div>
+        <ul><li>Até 5 máquinas</li><li>Histórico completo</li><li>QR da máquina</li><li>Selo de qualidade</li></ul></div>
+      <div class="plano"><h3>Frota</h3><div class="preco">R$ 49<small>/mês</small></div>
+        <ul><li>6 a 15 máquinas</li><li>Tudo do Produtor</li></ul></div>
+      <div class="plano"><h3>Frota+</h3><div class="preco">R$ 99<small>/mês</small></div>
+        <ul><li>Acima de 15 máquinas</li><li>Tudo do Frota</li></ul></div>
+      <div class="plano"><h3>Oficina parceira</h3><div class="preco">Grátis</div>
+        <ul><li>Lance serviços em 1 minuto</li><li>Apareça no histórico</li><li>Sem mensalidade</li></ul></div>
+    </div>
+    <p style="text-align:center;color:var(--cinza)">Preço por cadastro, não por máquina. Cancele quando quiser.<br>
+    <b>Oferta de lançamento:</b> os 50 primeiros cadastros feitos no Show Rural Coopavel (1 a 5 de fevereiro de 2027, Cascavel/PR) ganham o primeiro ano grátis, enquanto durarem as vagas.</p>
+
+    <h2 class="sec">Perguntas frequentes</h2>
+    <div class="faq">
+      <details><summary>Preciso instalar aplicativo?</summary><p>Não. O AgroPass funciona no navegador do celular e do computador.</p></details>
+      <details><summary>A oficina paga?</summary><p>Não. Oficina parceira é grátis: ela lança o serviço e fica registrada no histórico da máquina.</p></details>
+      <details><summary>Meus dados ficam expostos no QR?</summary><p>Não. A consulta pública mostra só o histórico da máquina — nunca nome, telefone ou endereço do dono.</p></details>
+      <details><summary>E se eu vender a máquina?</summary><p>O passaporte acompanha o chassi: o novo dono recebe a máquina com todo o histórico, por código de transferência.</p></details>
+      <details><summary>Posso cancelar?</summary><p>Sim, quando quiser, sem multa.</p></details>
+    </div>
   </div>
-  <div class="card auth">
+  <div class="card auth" id="authCard">
     <div class="tabs">
       <button id="tEntrar" class="on" onclick="telaAuth('entrar')">Entrar</button>
       <button id="tCadastro" onclick="telaAuth('cadastro')">Criar conta</button>
@@ -136,6 +207,7 @@ label.arq input{display:none}
       <div class="campo"><label>Nome</label><input id="cNome" required autocomplete="name"></div>
       <div class="campo"><label>E-mail</label><input id="cEmail" type="email" required autocomplete="email"></div>
       <div class="campo"><label>Senha (mínimo 6 caracteres)</label><input id="cSenha" type="password" minlength="6" required autocomplete="new-password"></div>
+      <label class="aceite"><input type="checkbox" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label>
       <button class="btn" style="width:100%" type="submit">Criar conta</button>
     </form>
 
@@ -246,9 +318,36 @@ label.arq input{display:none}
   </div>
   <div id="ofResultado"></div>
 </section>
+
+<section class="legal" id="termos">
+  <h2>Termos de Uso</h2>
+  <p>O AgroPass é uma plataforma de registro de histórico de manutenção de máquinas agrícolas, vinculada ao número de chassi. Ao criar uma conta, você concorda com estes termos.</p>
+  <ul>
+    <li><b>Conta:</b> você é responsável pelos dados informados e pela guarda da sua senha.</li>
+    <li><b>Registros:</b> quem lança um serviço (produtor ou oficina) é responsável pela veracidade das informações.</li>
+    <li><b>Planos:</b> Produtor R$ 20/mês (até 5 máquinas), Frota R$ 49/mês (6 a 15), Frota+ R$ 99/mês (acima de 15). Oficina parceira: grátis. Promoções de lançamento seguem as regras divulgadas na oferta.</li>
+    <li><b>Cancelamento:</b> você pode encerrar sua conta quando quiser, sem multa.</li>
+    <li><b>Uso indevido:</b> registros falsos ou uso da plataforma para fraudar a venda de máquinas podem levar ao bloqueio da conta.</li>
+  </ul>
+  <p>Contato: <a href="mailto:contato@agropass.tec.br">contato@agropass.tec.br</a></p>
+</section>
+<section class="legal" id="privacidade">
+  <h2>Política de Privacidade (LGPD)</h2>
+  <p>Tratamos seus dados pessoais conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+  <ul>
+    <li><b>O que coletamos:</b> nome, e-mail e tipo de conta; dados das máquinas (chassi, modelo, histórico de manutenção) lançados por você ou pela oficina.</li>
+    <li><b>Para quê:</b> operar o passaporte da máquina, permitir a consulta do histórico e nos comunicarmos com você.</li>
+    <li><b>Consulta pública:</b> quem consulta pelo chassi/QR vê apenas dados da máquina e seu histórico — nunca seu nome, telefone ou endereço.</li>
+    <li><b>Oficina:</b> a oficina lança apenas dados da máquina e do serviço; dados pessoais do produtor só entram com o cadastro e o consentimento dele.</li>
+    <li><b>Seus direitos:</b> você pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail <a href="mailto:contato@agropass.tec.br">contato@agropass.tec.br</a>.</li>
+    <li><b>Segurança:</b> usamos fornecedores com controles de segurança (Supabase/Vercel) e não vendemos seus dados.</li>
+  </ul>
+</section>
 </main>
 
-<footer>AgroPass · Passaporte digital para máquinas agrícolas</footer>
+<footer>AgroPass Tecnologia · Cascavel/PR · <a href="mailto:contato@agropass.tec.br">contato@agropass.tec.br</a> · <a href="https://instagram.com/agropass.tecnologia" target="_blank" rel="noopener">@agropass.tecnologia</a><br>
+<a href="#termos">Termos de Uso</a> · <a href="#privacidade">Política de Privacidade</a><br>
+AgroPass · Passaporte digital para máquinas agrícolas</footer>
 
 <script>
 // ===== Ligação com o Supabase =====
