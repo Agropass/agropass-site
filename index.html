@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1f6b3a">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AgroPass">
+<meta name="mobile-web-app-capable" content="yes">
 <title>AgroPass – Passaporte digital de máquinas agrícolas</title>
 <meta name="description" content="O histórico da sua máquina agrícola, provado pelo número de chassi e conferível por QR code. Oficina lança o serviço, você resgata o passaporte. Planos a partir de R$ 20/mês; oficina parceira grátis.">
 <meta property="og:title" content="AgroPass Tecnologia — O passaporte da sua máquina">
@@ -1105,6 +1113,58 @@ async function addRegOf(e){
 }
 $("ofCodigo").addEventListener("keydown",function(e){if(e.key==="Enter")buscarOf()});
 $("codigo").addEventListener("keydown",function(e){if(e.key==="Enter")buscar()});
+</script>
+<div id="pwa-install" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#0b3d1e;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-family:system-ui,sans-serif">
+  <div style="display:flex;gap:12px;align-items:center">
+    <img src="/icons/icon-192.png" alt="AgroPass" style="width:44px;height:44px;border-radius:10px">
+    <div style="flex:1">
+      <strong style="display:block">Instale o app AgroPass</strong>
+      <span id="pwa-install-text" style="font-size:.9rem;opacity:.9">Acesso rápido à sua máquina, direto da tela inicial.</span>
+    </div>
+    <button id="pwa-install-btn" style="background:#f5c518;color:#0b3d1e;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer">Instalar</button>
+    <button id="pwa-install-close" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:1.2rem;cursor:pointer">×</button>
+  </div>
+</div>
+<script>
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+  var box = document.getElementById('pwa-install');
+  var btn = document.getElementById('pwa-install-btn');
+  var txt = document.getElementById('pwa-install-text');
+  var deferred = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone || localStorage.getItem('agropass-pwa-dismissed')) return;
+
+  // Android/Chrome: prompt nativo de instalação
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    box.style.display = 'block';
+  });
+  btn.addEventListener('click', function () {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function () { box.style.display = 'none'; deferred = null; });
+    }
+  });
+
+  // iPhone/Safari: sem prompt nativo, mostra instrução
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) {
+    txt.textContent = 'Toque em Compartilhar e depois em "Adicionar à Tela de Início".';
+    btn.style.display = 'none';
+    setTimeout(function () { box.style.display = 'block'; }, 2500);
+  }
+
+  document.getElementById('pwa-install-close').addEventListener('click', function () {
+    box.style.display = 'none';
+    localStorage.setItem('agropass-pwa-dismissed', '1');
+  });
+})();
 </script>
 </body>
 </html>
