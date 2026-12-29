@@ -113,7 +113,7 @@ label.arq input{display:none}
 .landing .hero2{background:linear-gradient(135deg,#073b2c,#1f6b3a);color:#fff;border-radius:16px;padding:34px 26px;text-align:center;margin-bottom:16px}
 .landing .hero2 h1{margin:10px 0 10px;font-size:1.9rem;line-height:1.2}
 .landing .hero2 p{margin:0 auto 18px;max-width:640px;color:#dff0d8;font-size:1.05rem}
-.landing .escudo{width:64px;height:64px;margin:0 auto}
+.landing .escudo{display:block;width:64px;height:64px;margin:0 auto 12px}
 .oferta{display:inline-block;background:#ffd200;color:#073b2c;font-weight:800;padding:8px 16px;border-radius:999px;margin-bottom:16px}
 .cta{display:inline-block;background:#ffd200;color:#073b2c;font-weight:800;padding:13px 26px;border-radius:10px;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
 .cta.sec2{background:transparent;color:#fff;border:2px solid #ffffffaa;margin-left:8px}
@@ -126,7 +126,7 @@ label.arq input{display:none}
 .plano.destaque{border-color:var(--verde);box-shadow:0 4px 18px rgba(31,107,58,.15)}
 .plano h3{margin:0 0 4px}.plano .preco{font-size:1.8rem;font-weight:800;color:var(--verde)}
 .plano .preco small{font-size:.9rem;color:var(--cinza);font-weight:400}
-.plano ul{list-style:none;padding:0;margin:12px 0;color:var(--cinza);font-size:.95rem}
+.plano ul{list-style:none;padding:0;margin:12px 0;color:#3d4a42;font-size:.95rem}
 .plano li{margin:6px 0}
 .landing h2.sec{font-size:1.35rem;margin:26px 0 12px;text-align:center}
 .faq details{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px 16px;margin-bottom:8px}
@@ -140,7 +140,7 @@ footer a{color:var(--verde)}
 </head>
 <body>
 <header>
-  <div class="logo">Agro<span>Pass</span></div>
+  <div class="logo">Agro<span>Pass</span></div><button class="btn sec" id="btnEntrarTopo" onclick="telaAuth('entrar');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Entrar</button>
   <div id="userBox" class="user hide"><span id="userNome"></span><button onclick="sair()">Sair</button></div>
 </header>
 
@@ -153,8 +153,8 @@ footer a{color:var(--verde)}
   <div class="landing">
     <div class="hero2">
       <svg class="escudo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L88 18 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V18 Z" fill="none" stroke="#ffd200" stroke-width="7"/><path d="M33 50 L46 63 L70 36" fill="none" stroke="#ffd200" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="oferta">Show Rural 2027 · 50 primeiros cadastros: 1 ano grátis</div>
-      <h1>O histórico da sua máquina, provado pelo chassi.</h1>
+      <div class="oferta">Show Rural 2027 · 50 primeiros cadastros na feira: 1 ano grátis</div>
+      <h1>O histórico da sua máquina, registrado pelo chassi.</h1>
       <p>O AgroPass é o passaporte digital da máquina agrícola: cada revisão e manutenção registrada e conferível por QR code — pra você cuidar melhor, vender por mais e comprar sem medo.</p>
       <button class="cta" onclick="telaAuth('cadastro');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta</button>
       <a class="cta sec2" href="#como-funciona">Como funciona</a>
@@ -162,24 +162,24 @@ footer a{color:var(--verde)}
 
     <h2 class="sec" id="como-funciona">Como funciona</h2>
     <div class="passos">
-      <div class="passo"><span class="num">1</span><h3>A oficina lança o serviço</h3><p>Revisão, troca de óleo, peça trocada: tudo registrado pelo número de chassi da máquina.</p></div>
-      <div class="passo"><span class="num">2</span><h3>Você resgata o passaporte</h3><p>Crie sua conta e o histórico da máquina passa a ser seu, com código de resgate ou transferência.</p></div>
-      <div class="passo"><span class="num">3</span><h3>Qualquer pessoa confere pelo QR</h3><p>Aponte a câmera no adesivo da máquina e veja o histórico. Sem expor seus dados pessoais.</p></div>
+      <div class="passo"><span class="num">1</span><h3>O serviço é lançado</h3><p>A oficina parceira lança a revisão, a troca de óleo ou a peça trocada pelo número de chassi. Sem oficina parceira? Você mesmo registra na sua conta.</p></div>
+      <div class="passo"><span class="num">2</span><h3>Você resgata o passaporte</h3><p>Crie sua conta e resgate o passaporte com o código que a oficina entrega, ou cadastre a máquina direto pelo chassi.</p></div>
+      <div class="passo"><span class="num">3</span><h3>Qualquer pessoa confere pelo QR</h3><p>Aponte a câmera no adesivo QR da máquina e veja o histórico, sem expor dados pessoais do dono. O QR você gera e imprime na página da máquina, ou recebe o adesivo no nosso estande nas feiras.</p></div>
     </div>
 
     <h2 class="sec">Planos</h2>
     <div class="planos">
       <div class="plano destaque"><h3>Produtor</h3><div class="preco">R$ 20<small>/mês</small></div>
-        <ul><li>Até 5 máquinas</li><li>Histórico completo</li><li>QR da máquina</li><li>Selo de qualidade</li></ul></div>
+        <ul><li>Até 5 máquinas</li><li>Histórico completo</li><li>QR da máquina</li><li>Selo de qualidade</li><li>Aviso de manutenção vencendo</li></ul><button class="cta" style="font-size:.95rem;padding:10px 20px" onclick="telaAuth('cadastro');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta</button></div>
       <div class="plano"><h3>Frota</h3><div class="preco">R$ 49<small>/mês</small></div>
-        <ul><li>6 a 15 máquinas</li><li>Tudo do Produtor</li></ul></div>
+        <ul><li>6 a 15 máquinas</li><li>Tudo do Produtor</li></ul><button class="cta" style="font-size:.95rem;padding:10px 20px" onclick="telaAuth('cadastro');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta</button></div>
       <div class="plano"><h3>Frota+</h3><div class="preco">R$ 99<small>/mês</small></div>
-        <ul><li>Acima de 15 máquinas</li><li>Tudo do Frota</li></ul></div>
+        <ul><li>Acima de 15 máquinas</li><li>Tudo do Frota</li></ul><button class="cta" style="font-size:.95rem;padding:10px 20px" onclick="telaAuth('cadastro');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta</button></div>
       <div class="plano"><h3>Oficina parceira</h3><div class="preco">Grátis</div>
-        <ul><li>Lance serviços em 1 minuto</li><li>Apareça no histórico</li><li>Sem mensalidade</li></ul></div>
+        <ul><li>Lance serviços em 1 minuto</li><li>Apareça no histórico</li><li>Sem mensalidade</li></ul><button class="cta" style="font-size:.95rem;padding:10px 20px" onclick="telaAuth('cadastro');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Cadastrar oficina</button></div>
     </div>
-    <p style="text-align:center;color:var(--cinza)">Preço por cadastro, não por máquina. Cancele quando quiser.<br>
-    <b>Oferta de lançamento:</b> os 50 primeiros cadastros feitos no Show Rural Coopavel (1 a 5 de fevereiro de 2027, Cascavel/PR) ganham o primeiro ano grátis, enquanto durarem as vagas.</p>
+    <p style="text-align:center;color:var(--cinza)">Um preço fixo para a sua conta, conforme o tamanho da frota. Cancele quando quiser.<br>
+    <b>Oferta de lançamento:</b> os 50 primeiros cadastros feitos no Show Rural Coopavel (1 a 5 de fevereiro de 2027, Cascavel/PR) ganham o primeiro ano grátis, enquanto durarem as vagas. Cadastro pelo site antes da feira não garante a vaga da oferta — a vaga é confirmada no estande, por ordem de chegada.</p>
 
     <h2 class="sec">Perguntas frequentes</h2>
     <div class="faq">
@@ -187,7 +187,7 @@ footer a{color:var(--verde)}
       <details><summary>A oficina paga?</summary><p>Não. Oficina parceira é grátis: ela lança o serviço e fica registrada no histórico da máquina.</p></details>
       <details><summary>Meus dados ficam expostos no QR?</summary><p>Não. A consulta pública mostra só o histórico da máquina — nunca nome, telefone ou endereço do dono.</p></details>
       <details><summary>E se eu vender a máquina?</summary><p>O passaporte acompanha o chassi: o novo dono recebe a máquina com todo o histórico, por código de transferência.</p></details>
-      <details><summary>Posso cancelar?</summary><p>Sim, quando quiser, sem multa.</p></details>
+      <details><summary>Como pago?</summary><p>Os planos são mensais. Na oferta de lançamento do Show Rural, os 50 primeiros cadastros na feira têm o primeiro ano grátis; depois disso, a cobrança é combinada com a equipe AgroPass no cadastro. Oficina parceira é sempre grátis.</p></details>     <details><summary>O AgroPass me avisa quando a manutenção está vencendo?</summary><p>Sim. Ativando o plano preventivo da máquina, o AgroPass calcula as próximas trocas pelo horímetro e pelo calendário, com base nos intervalos do fabricante, e mostra o que está vencido, chegando ou em dia. Você marca o serviço como feito e o aviso recomeça a contagem.</p></details>     <details><summary>O que é o selo de qualidade?</summary><p>É a nota da máquina no AgroPass: quanto mais completa a checagem e mais registros de manutenção, maior o selo (Bronze, Prata ou Ouro). Ele aparece na consulta pública e ajuda o comprador a confiar no histórico.</p></details>     <details><summary>Posso cancelar?</summary><p>Sim, quando quiser, sem multa. O histórico já registrado continua vinculado ao chassi da máquina.</p></details>
     </div>
   </div>
   <div class="card auth" id="authCard">
@@ -732,7 +732,7 @@ function planoHtml(m,padrao){
   if(!pl||!pl.itens||!pl.itens.length){
     if(padrao.length){
       var ss=seriesDe(padrao);
-      h+='<p style="margin-top:0">Temos o plano preventivo oficial do <b>'+esc(m.marca)+' '+esc(m.modelo)+'</b> ('+padrao.filter(function(x){return (x.serie_chassi||"")==ss[0]}).length+' itens: filtros, óleo e mais). Ative para receber o aviso de quando fazer cada troca.</p>';
+      h+='<p style="margin-top:0">Temos o plano preventivo oficial do <b>'+esc(m.marca)+' '+esc(m.modelo)+'</b> ('+padrao.filter(function(x){return (x.serie_chassi||"")==ss[0]}).length+' itens: filtros, óleo e mais). Ative para ver aqui, na página da máquina, o que está vencido ou chegando — calculado pelo horímetro e pelo calendário.</p>';
       if(ss.length>1){
         h+='<div class="campo"><label>Qual a faixa do número de chassi?</label><select id="pmSerie">'+ss.map(function(s){return '<option value="'+esc(s)+'">'+esc(s||"Padrão")+'</option>'}).join("")+'</select></div>';
       }
